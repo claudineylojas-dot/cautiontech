@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#0F172A"/>
+<title>CautionTech Ponto</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="https://res.cloudinary.com/dhah982iz/image/upload/v1775781286/caution-tech_udvcb0.png"/>
+<!-- Mapa -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<!-- Estilos -->
+<link rel="stylesheet" href="css/ponto.css"/>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<!-- Leaflet -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Config -->
+<script src="firebase-config.js"></script>
+</head>
+<body>
+
+<!-- Mapa de fundo -->
+<div id="map"></div>
+
+<!-- Pílula de geolocalização -->
+<div id="gpill">
+  <div class="gdot loading" id="gdot"></div>
+  <span id="gtxt">Obtendo localização...</span>
+</div>
+
+<!-- Top bar (relógio + avatar) -->
+<div id="topbar">
+  <div id="clock-tap" onclick="adminTap()">
+    <div id="clock-time">00:00</div>
+    <div id="clock-date"></div>
+  </div>
+  <div id="avatar" onclick="sair()">?</div>
+</div>
+
+<!-- Bottom sheet -->
+<div id="sheet">
+  <div class="handle"></div>
+
+  <!-- Endereço -->
+  <div id="addr">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    <div>
+      <div class="addr-lbl">Localização</div>
+      <div class="addr-txt" id="addr-txt">Obtendo endereço...</div>
+    </div>
+  </div>
+
+  <!-- Info do funcionário (aparece após login) -->
+  <div id="func-bar" style="display:none">
+    <div id="func-av">?</div>
+    <div>
+      <div id="func-nome"></div>
+      <div id="func-loja"></div>
+    </div>
+  </div>
+
+  <!-- Botão de arrastar -->
+  <div class="track" id="track">
+    <div class="track-lbl" id="tlbl">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      Arraste para bater o ponto
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+    <div class="thumb" id="thumb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+  </div>
+
+  <!-- Histórico do dia -->
+  <div id="hist-hdr" onclick="toggleHist()">
+    <span>Registros de hoje</span>
+    <svg id="hist-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+  </div>
+  <div id="hist-body"></div>
+</div>
+
+<!-- ═══ OVERLAY: LOGIN ═══ -->
+<div class="ovl" id="o-login">
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:20px">
+      <!-- ↓↓ TAMANHO DO LOGO — altere height para mudar o tamanho ↓↓ -->
+      <img src="https://res.cloudinary.com/dhah982iz/image/upload/v1775781286/caution-tech_udvcb0.png"
+           style="height:100px;object-fit:contain" alt="CautionTech"/>
+      <!-- ↑↑ TAMANHO DO LOGO — altere height para mudar o tamanho ↑↑ -->
+      <div style="font-size:18px;font-weight:700;color:#1E293B;margin-top:10px">CautionTech</div>
+      <div style="font-size:13px;color:#64748B">Registro de Ponto</div>
+    </div>
+    <h2 style="font-size:16px;margin-bottom:4px">Identificação</h2>
+    <p>Informe seu CPF para continuar</p>
+    <div class="field">
+      <label>CPF</label>
+      <input type="tel" id="cpf-inp" placeholder="000.000.000-00"
+        maxlength="14" inputmode="numeric" oninput="maskCPF(this)"/>
+    </div>
+    <div id="login-err"></div>
+    <button class="btn-ac" onclick="login()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      Entrar
+    </button>
+    <!-- Acesso admin: clique 5x no logo para abrir configurações -->
+  </div>
+</div>
+
+<!-- ═══ OVERLAY: TIPO DE PONTO ═══ -->
+<div class="ovl" id="o-type">
+  <div class="type-sheet">
+    <h3>Tipo de registro</h3>
+    <div class="tcard" onclick="selTipo('Entrada',this)">
+      <div class="ticon" style="background:rgba(16,185,129,.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></div>
+      <div class="tlabel">Entrada</div>
+    </div>
+    <div class="tcard" onclick="selTipo('Saída',this)">
+      <div class="ticon" style="background:rgba(239,68,68,.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+      <div class="tlabel">Saída</div>
+    </div>
+    <div class="tcard" onclick="selTipo('Início Intervalo',this)">
+      <div class="ticon" style="background:rgba(245,158,11,.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+      <div class="tlabel">Início Intervalo</div>
+    </div>
+    <div class="tcard" onclick="selTipo('Fim Intervalo',this)">
+      <div class="ticon" style="background:rgba(59,130,246,.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <div class="tlabel">Fim Intervalo</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ OVERLAY: CÂMERA ═══ -->
+<div class="ovl" id="o-cam">
+  <div class="cam-top">
+    <button class="cam-back" onclick="cancelCam()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="cam-title">Selfie — <span id="cam-tipo"></span></div>
+  </div>
+  <video id="cam-video" autoplay playsinline></video>
+  <div id="cam-preview">
+    <img id="cam-snap"/>
+    <button class="cam-retake" onclick="retakeCam()">Repetir</button>
+    <button class="cam-confirm" onclick="confirmCam()">Confirmar ✓</button>
+  </div>
+  <canvas id="cam-canvas"></canvas>
+  <div class="cam-bar" id="cam-bar">
+    <div class="snap-btn" onclick="snap()"><div class="snap-inner"></div></div>
+  </div>
+</div>
+
+<!-- ═══ OVERLAY: SUCESSO ═══ -->
+<div class="ovl" id="o-success">
+  <div class="scard">
+    <div class="scircle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div>
+      <div class="snome" id="s-nome"></div>
+      <div class="stipo" id="s-tipo"></div>
+    </div>
+    <div class="shora" id="s-hora"></div>
+    <div class="sloc"  id="s-loc"></div>
+    <button class="btn-ac" onclick="fecharSucesso()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      Concluído
+    </button>
+  </div>
+</div>
+
+<!-- ═══ OVERLAY: CONFIG ═══ -->
+<div class="ovl" id="o-cfg">
+  <button class="cfg-back" onclick="fecharCfg()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div style="font-size:26px;font-weight:700;color:#fff;margin-bottom:4px">Configuração</div>
+  <div style="font-size:14px;color:#64748B">Firebase configurado em firebase-config.js</div>
+  <div class="cfg-note">
+    O app usa o mesmo <strong>Firebase</strong> do sistema principal.<br><br>
+    Cloud: <strong>dc2nbyj0l</strong> · Preset: <strong>Cautiontech_ponto</strong> · Pasta: <strong>cautiontech/pontos</strong>
+  </div>
+  <div class="cfg-st" id="cfg-st"></div>
+  <button class="btn-dark" onclick="testarFirebase()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+    Testar conexão Firebase
+  </button>
+</div>
+
+<!-- Loading + Toast -->
+<div id="lovl"><div class="spinner"></div><p id="lovl-msg">Aguarde...</p></div>
+<div id="toast"></div>
+
+<!-- ═══════════════════ SCRIPTS ═══════════════════
+     Ordem obrigatória:
+     1. firebase-init  → inicia db
+     2. cloudinary     → upload de fotos
+     3. ponto-app      → lógica completa
+═══════════════════════════════════════════════ -->
+<script src="js/firebase-init.js"></script>
+<script src="js/cloudinary.js"></script>
+<script src="js/ponto-app.js"></script>
+</body>
+</html>

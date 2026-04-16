@@ -1,0 +1,99 @@
+/* ═══════════════════════════════════════════════════
+   CelStock — css/rh.css
+   Estilos do módulo de Recursos Humanos
+═══════════════════════════════════════════════════ */
+
+/* ── Tabs RH ── */
+.rh-tabs { display: flex; border-bottom: 1px solid var(--br); margin-bottom: 24px; overflow-x: auto; }
+.rh-tab  { padding: 11px 18px; border: none; background: none; font-size: 13px; font-weight: 500; color: var(--ts); cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; font-family: inherit; transition: all .15s; }
+.rh-tab:hover  { color: var(--tp); }
+.rh-tab.active { color: var(--ac); border-bottom-color: var(--ac); }
+
+/* ── Seletor de funcionário ── */
+.rh-selector { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+.rh-func-card { display: flex; align-items: center; gap: 12px; background: var(--wbg); border: 1px solid var(--br); border-radius: var(--rlg); padding: 14px 18px; flex: 1; min-width: 280px; box-shadow: var(--sc); }
+.rh-func-av   { width: 44px; height: 44px; border-radius: 50%; background: var(--acl); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: var(--ac); flex-shrink: 0; }
+.rh-func-nome { font-size: 15px; font-weight: 600; color: var(--tp); }
+.rh-func-sub  { font-size: 12px; color: var(--ts); margin-top: 2px; }
+
+/* ── Cards de métricas RH ── */
+.rh-mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.rh-mc    { background: var(--wbg); border: 1px solid var(--br); border-radius: var(--rlg); padding: 16px; box-shadow: var(--sc); }
+.rh-ml    { font-size: 11px; color: var(--tt); font-weight: 500; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.rh-mv    { font-size: 22px; font-weight: 600; color: var(--tp); font-family: 'DM Mono', monospace; }
+.rh-mv.ok  { color: #10B981; }
+.rh-mv.wa  { color: var(--ac); }
+.rh-mv.er  { color: #EF4444; }
+.rh-ms    { font-size: 11px; color: var(--tt); margin-top: 3px; }
+
+/* ── Espelho de ponto ── */
+.ponto-espelho { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ponto-espelho th { font-size: 11px; font-weight: 600; color: var(--tt); text-transform: uppercase; letter-spacing: .06em; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--br); background: #FAFBFC; white-space: nowrap; }
+.ponto-espelho td { padding: 10px 12px; border-bottom: 1px solid var(--br); color: var(--tp); font-size: 13px; }
+.ponto-espelho tr:last-child td { border-bottom: none; }
+.ponto-espelho tr:hover td { background: #FAFBFC; }
+.ponto-espelho td.mono { font-family: 'DM Mono', monospace; font-size: 12px; }
+.pe-ok   { color: #10B981; font-weight: 500; }
+.pe-wa   { color: var(--ac); font-weight: 500; }
+.pe-er   { color: #EF4444; font-weight: 500; }
+.pe-fol  { color: var(--ts); font-style: italic; }
+.pe-fim  { background: #F8FAFF; }
+
+/* ── Folha de pagamento ── */
+.folha-section { margin-bottom: 20px; }
+.folha-title   { font-size: 12px; font-weight: 600; color: var(--ts); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--br); }
+.folha-row     { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #F1F5F9; font-size: 13px; }
+.folha-row:last-child { border-bottom: none; }
+.folha-row .fl { color: var(--ts); }
+.folha-row .fv { font-family: 'DM Mono', monospace; font-weight: 500; }
+.folha-row .fv.plus  { color: #10B981; }
+.folha-row .fv.minus { color: #EF4444; }
+.folha-total   { display: flex; justify-content: space-between; align-items: center; padding: 14px; background: var(--sbg); border-radius: var(--rmd); margin-top: 12px; }
+.folha-total .fl { font-size: 14px; font-weight: 600; color: #F8FAFC; }
+.folha-total .fv { font-size: 20px; font-weight: 700; color: var(--ac); font-family: 'DM Mono', monospace; }
+
+/* ── Desconto tags ── */
+.desc-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; background: var(--sd); color: var(--std); border: 1px solid var(--sbd); }
+.desc-tag button { background: none; border: none; cursor: pointer; color: var(--std); font-size: 14px; line-height: 1; padding: 0; }
+
+/* ── Férias ── */
+.ferias-card { background: var(--wbg); border: 1px solid var(--br); border-radius: var(--rlg); padding: 20px; box-shadow: var(--sc); margin-bottom: 14px; }
+.ferias-progress { height: 10px; background: var(--cbg); border-radius: 10px; overflow: hidden; margin: 10px 0; }
+.ferias-bar { height: 100%; border-radius: 10px; background: #10B981; transition: width .5s; }
+.ferias-bar.wa { background: var(--ac); }
+.ferias-bar.er { background: #EF4444; }
+.ferias-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+.fs-ok  { background: var(--sg);  color: var(--stg);  border: 1px solid var(--sbg2); }
+.fs-wa  { background: var(--sw2); color: var(--stw);  border: 1px solid var(--sbw); }
+.fs-er  { background: var(--sd);  color: var(--std);  border: 1px solid var(--sbd); }
+.fs-fer { background: var(--si);  color: var(--sti);  border: 1px solid var(--sbi); }
+
+/* ── Folgas ── */
+.folga-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--br); }
+.folga-item:last-child { border-bottom: none; }
+.folga-tipo { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+.ft-prog  { background: var(--si); color: var(--sti); border: 1px solid var(--sbi); }
+.ft-extra { background: var(--sw2); color: var(--stw); border: 1px solid var(--sbw); }
+.ft-falta { background: var(--sd); color: var(--std); border: 1px solid var(--sbd); }
+
+/* ── Jornada config ── */
+.jornada-cfg { display: flex; align-items: center; gap: 10px; background: var(--cbg); border-radius: var(--rmd); padding: 10px 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.jornada-cfg label { font-size: 12px; font-weight: 500; color: var(--ts); white-space: nowrap; }
+.jornada-cfg select, .jornada-cfg input[type=number] { width: auto; padding: 6px 10px; font-size: 13px; }
+.jornada-cfg .btn { padding: 6px 12px; font-size: 12px; }
+
+/* ── Banco de horas ── */
+.bh-saldo { font-size: 28px; font-weight: 700; font-family: 'DM Mono', monospace; }
+.bh-pos   { color: #10B981; }
+.bh-neg   { color: #EF4444; }
+.bh-zer   { color: var(--ts); }
+
+/* ── Mês selector ── */
+.mes-nav { display: flex; align-items: center; gap: 10px; }
+.mes-nav button { width: 30px; height: 30px; border-radius: 50%; background: var(--cbg); border: 1px solid var(--br); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--ts); }
+.mes-nav button:hover { background: var(--br); }
+.mes-nav span { font-size: 14px; font-weight: 600; color: var(--tp); min-width: 120px; text-align: center; }
+
+@media (max-width: 640px) {
+  .rh-mgrid { grid-template-columns: repeat(2, 1fr); }
+}

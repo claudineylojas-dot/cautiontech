@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helpers
+    function isAuth()    { return request.auth != null; }
+    function isDono()    { return isAuth() && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.role == 'dono'; }
+    function isGerente() { return isAuth() && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.role == 'gerente'; }
+    function myLoja()    { return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.lojaId; }
+
+    // Usuários
+    match /usuarios/{uid} {
+      allow read:  if isAuth() && (request.auth.uid == uid || isDono());
+      allow write: if isDono() || request.auth.uid == uid;
+    }
+
+    // Catálogo — só dono gerencia
+    match /catalogo/{id} {
+      allow read:  if isAuth();
+      allow write: if isDono();
+    }
+
+    // Lojas — dono gerencia tudo, gerente lê só a sua
+    match /lojas/{lojaId} {
+      allow read:  if isAuth() && (isDono() || myLoja() == lojaId);
+      allow write: if isDono();
+
+      // Produtos da loja
+      match /produtos/{prodId} {
+        allow read:  if isAuth() && (isDono() || myLoja() == lojaId);
+        allow write: if isDono() || (isGerente() && myLoja() == lojaId);
+      }
+
+      // Vendas da loja
+      match /vendas/{vendaId} {
+        allow read:  if isAuth() && (isDono() || myLoja() == lojaId);
+        allow create: if isAuth() && (isDono() || (isGerente() && myLoja() == lojaId));
+        allow update, delete: if isDono();
+      }
+
+      // Funcionários
+      match /funcionarios/{funcId} {
+        allow read:  if isAuth() && (isDono() || myLoja() == lojaId);
+        allow write: if isDono();
+
+        match /folha/{mesId}   { allow read, write: if isDono(); }
+        match /ferias/{id}     { allow read, write: if isDono(); }
+        match /folgas/{id}     { allow read, write: if isDono() || (isGerente() && myLoja() == lojaId); }
+      }
+    }
+
+    // Pontos — gerente registra só na sua loja
+    match /pontos/{id} {
+      allow read:   if isAuth() && (isDono() || resource.data.lojaId == myLoja());
+      allow create: if isAuth();
+      allow update, delete: if isDono();
+    }
+
+    // Auxiliar de ping/test
+    match /_ping/{id}  { allow read, write: if isAuth(); }
+    match /_test/{id}  { allow read, write: if isAuth(); }
+  }
+}

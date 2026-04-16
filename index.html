@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CautionTech</title>
+<link rel="icon" href="https://res.cloudinary.com/dc2nbyj0l/image/upload/v1775781286/caution-tech_udvcb0.png" type="image/png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/main.css"/>
+<link rel="stylesheet" href="css/rh.css"/>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<!-- Config -->
+<script src="firebase-config.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<!-- ═══════════════════ LOGIN ═══════════════════ -->
+<div id="login-screen" style="display:none">
+  <div class="login-box">
+    <div class="login-logo">
+      <img src="https://res.cloudinary.com/dc2nbyj0l/image/upload/v1775781286/caution-tech_udvcb0.png" alt="CautionTech"/>
+      <h1>CautionTech</h1>
+      <p>Sistema de Gestão de Lojas</p>
+    </div>
+    <div class="login-field">
+      <label>E-mail</label>
+      <input type="email" id="li-email" placeholder="seu@email.com" onkeydown="if(event.key==='Enter') fazerLogin()"/>
+    </div>
+    <div class="login-field">
+      <label>Senha</label>
+      <input type="password" id="li-senha" placeholder="••••••••" onkeydown="if(event.key==='Enter') fazerLogin()"/>
+    </div>
+    <button class="login-btn" id="li-btn" onclick="fazerLogin()">Entrar</button>
+    <div id="login-err"></div>
+  </div>
+</div>
+
+<aside id="sb">
+  <div class="sbrand" style="padding:16px 20px;flex-direction:column;align-items:center;gap:8px">
+    <!-- ↓↓ TAMANHO DO LOGO — altere width e height para mudar o tamanho ↓↓ -->
+    <img src="https://res.cloudinary.com/dc2nbyj0l/image/upload/v1775781286/caution-tech_udvcb0.png"
+         style="width:120px;height:120px;object-fit:contain" alt="CautionTech"/>
+    <!-- ↑↑ TAMANHO DO LOGO — altere width e height para mudar o tamanho ↑↑ -->
+    <div style="text-align:center">
+      <div class="bname">CautionTech</div>
+      <div class="bsub">Gestão de Lojas</div>
+    </div>
+  </div>
+
+  <nav class="snav">
+    <div class="slbl">Menu</div>
+    <button class="ni active" onclick="goTo('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="ni" onclick="goTo('catalogo',this)" id="nav-catalogo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span>Catálogo</span>
+    </button>
+    <button class="ni" onclick="goTo('estoque',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0v10l-8 4m0-14L4 17m8-10v14"/></svg>
+      <span>Estoque</span>
+      <span class="nbadge" id="nbadge"></span>
+    </button>
+    <button class="ni" onclick="goTo('vendas',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span>Vendas</span>
+    </button>
+    <button class="ni" onclick="goTo('lojas',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Lojas</span>
+    </button>
+    <button class="ni" onclick="goTo('ponto',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Ponto</span>
+    </button>
+    <button class="ni" onclick="goTo('rh',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      <span>RH</span>
+    </button>
+  </nav>
+
+  <div class="sbot">
+    <div class="fb-pill">
+      <div class="fb-dot" id="fb-dot"></div>
+      <span class="fb-txt" id="fb-txt">Conectando...</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<div id="main">
+
+  <!-- DASHBOARD -->
+  <div id="pg-dashboard" class="pg active">
+    <div class="phdr">
+      <div class="phl"><h1>Dashboard</h1><span class="rt-badge">Tempo real</span></div>
+      <div class="phr">
+        <div class="user-pill" onclick="fazerLogout()">
+          <div class="uav user-pill-av">?</div>
+          <span class="user-pill-nome">...</span>
+          <span class="user-role" style="display:none;font-size:10px;color:var(--ac)"></span>
+        </div>
+      </div>
+    </div>
+    <div class="pcon">
+      <div id="dash-alert"></div>
+      <div class="mgrid">
+        <div class="mc"><div class="mlbl">Vendas totais</div><div class="mval" id="m-vendas">—</div><div class="msub" id="m-itens"></div></div>
+        <div class="mc"><div class="mlbl">Receita total</div><div class="mval ac" id="m-receita" style="font-size:20px">—</div></div>
+        <div class="mc"><div class="mlbl">Produtos ativos</div><div class="mval" id="m-prods">—</div><div class="msub" id="m-esg"></div></div>
+        <div class="mc"><div class="mlbl">Ticket médio</div><div class="mval" id="m-ticket" style="font-size:20px">—</div></div>
+      </div>
+      <div class="cgrid">
+        <div class="card"><div class="chdr"><span class="ctit">Top produtos</span></div><div class="cbody"><div class="cwrap"><canvas id="ct"></canvas></div></div></div>
+        <div class="card"><div class="chdr"><span class="ctit">Receita — últimos 7 dias</span></div><div class="cbody"><div class="cwrap"><canvas id="cd"></canvas></div></div></div>
+      </div>
+      <div class="card"><div class="chdr"><span class="ctit">Últimas vendas</span></div><div class="cbody" id="dash-hist"></div></div>
+    </div>
+  </div>
+
+  <!-- CATÁLOGO (só dono) -->
+  <div id="pg-catalogo" class="pg">
+    <div class="phdr"><div class="phl"><h1>Catálogo de Produtos</h1></div><div class="phr"><button class="btn btn-p bsm" onclick="cancelarEdicaoCatalogo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Novo produto</button></div></div>
+    <div class="pcon">
+      <div class="card">
+        <div class="chdr"><span class="ctit" id="cad-titulo">Novo produto</span></div>
+        <div class="cbody">
+          <!-- LEITURA DE CÓDIGO DE BARRAS -->
+          <div class="barcode-scan-area">
+            <div class="barcode-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V6a1 1 0 011-1h3M3 15v3a1 1 0 001 1h3m11-13h3a1 1 0 011 1v3m-4 11h3a1 1 0 001-1v-3"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="10" y1="4" x2="10" y2="20"/><line x1="13" y1="4" x2="13" y2="20"/><line x1="16" y1="4" x2="16" y2="12"/></svg>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:12px;font-weight:600;color:var(--ts);margin-bottom:5px">CÓDIGO DE BARRAS</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input type="text" id="c-barcode"
+                  placeholder="Aponte a pistola aqui ou digite o código..."
+                  style="flex:1;font-family:'DM Mono',monospace;font-size:13px"
+                  oninput="onBarcodeInput(this)"
+                  onkeydown="onBarcodeKey(event)"/>
+                <button class="btn btn-s bsm" onclick="buscarPorCodigo()" title="Buscar produto">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  Buscar
+                </button>
+              </div>
+              <div id="barcode-status" style="font-size:12px;margin-top:5px;min-height:16px"></div>
+            </div>
+          </div>
+          <!-- Catálogo do dono: custo, margem e preço calculado -->
+          <div class="fgrid">
+            <div class="fg"><label class="req">Produto</label><input type="text" id="cat-nome" placeholder="Ex: Capinha, Carregador..."/></div>
+            <div class="fg"><label class="req">Marca</label><input type="text" id="cat-marca" placeholder="Ex: Samsung, Apple..."/></div>
+            <div class="fg"><label>Modelo</label><input type="text" id="cat-modelo" placeholder="Ex: Galaxy S24..."/></div>
+            <div class="fg"><label class="req">Custo (R$)</label><div class="ipfx"><span>R$</span><input type="number" id="cat-custo" placeholder="0,00" step="0.01" min="0" oninput="calcPrecoVenda()"/></div></div>
+            <div class="fg">
+              <label class="req">Margem de lucro (%)</label>
+              <div class="ipfx"><span>%</span><input type="number" id="cat-margem" placeholder="40" step="0.1" min="0" oninput="calcPrecoVenda()" style="padding-left:34px"/></div>
+            </div>
+            <div class="fg">
+              <label>Preço de venda (calculado)</label>
+              <div style="background:var(--sg);border:1px solid var(--sbg2);border-radius:var(--rsm);padding:9px 12px;font-weight:700;color:#10B981;font-family:'DM Mono',monospace" id="cat-preco-preview">—</div>
+              <input type="hidden" id="cat-preco"/>
+            </div>
+            <div class="fg"><label>Código de barras</label><input type="text" id="cat-barcode" placeholder="EAN-13..."/></div>
+            <div class="fg sp"><label>Observações</label><textarea id="cat-obs" placeholder="Cor, especificações..."></textarea></div>
+          </div>
+          <input type="hidden" id="cat-editid"/>
+          <div class="factions">
+            <button class="btn btn-p" onclick="salvarCatalogo()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span id="cat-btn-txt">Cadastrar produto</span>
+            </button>
+            <button class="btn btn-s" onclick="cancelarEdicaoCatalogo()">Cancelar</button>
+          </div>
+          <!-- Lista do catálogo -->
+          <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--br)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+              <div style="font-size:13px;font-weight:600;color:var(--ts);text-transform:uppercase;letter-spacing:.05em">Catálogo</div>
+              <div class="swrap" style="max-width:260px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="cat-busca" placeholder="Buscar..." oninput="renderCatalogo()"/></div>
+            </div>
+            <div class="twrap" id="cat-wrap"></div>
+            <div class="tfooter" id="cat-footer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESTOQUE -->
+  <div id="pg-estoque" class="pg">
+    <div class="phdr">
+      <div class="phl"><h1>Estoque</h1><span class="rt-badge">Tempo real</span><span class="phsub" id="est-count"></span></div>
+      <div class="phr">
+        <select id="est-loja-sel" onchange="onLojaEstoqueChange()" style="max-width:160px;font-size:12px;padding:6px 10px"></select>
+        <button class="btn btn-p bsm" data-role="dono" onclick="goTo('catalogo',document.querySelectorAll('.ni')[1])">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Novo produto
+        </button>
+      </div>
+    </div>
+    <div class="pcon">
+      <div id="est-alert"></div>
+      <div class="card">
+        <div class="tsearch">
+          <div class="swrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="busca" placeholder="Buscar produto, marca ou modelo..." oninput="renderEstoque()"/>
+          </div>
+        </div>
+        <div class="twrap" id="est-wrap"></div>
+        <div class="tfooter" id="est-footer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VENDAS -->
+  <div id="pg-vendas" class="pg">
+    <div class="phdr">
+      <div class="phl"><h1>Registrar venda</h1></div>
+      <div class="phr">
+        <select id="v-loja-sel" onchange="onLojaVendasChange()" style="max-width:160px;font-size:12px;padding:6px 10px"></select>
+      </div>
+    </div>
+    <div class="pcon">
+      <div class="vgrid">
+        <div class="card">
+          <div class="chdr"><span class="ctit">Nova venda</span></div>
+          <div class="cbody">
+            <!-- LEITURA RÁPIDA POR CÓDIGO DE BARRAS -->
+            <div class="barcode-scan-area" style="margin-bottom:14px">
+              <div class="barcode-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V6a1 1 0 011-1h3M3 15v3a1 1 0 001 1h3m11-13h3a1 1 0 011 1v3m-4 11h3a1 1 0 001-1v-3"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="10" y1="4" x2="10" y2="20"/><line x1="13" y1="4" x2="13" y2="20"/><line x1="16" y1="4" x2="16" y2="12"/></svg>
+              </div>
+              <div style="flex:1">
+                <div style="font-size:12px;font-weight:600;color:var(--ts);margin-bottom:5px">LEITURA RÁPIDA</div>
+                <input type="text" id="v-barcode"
+                  placeholder="Aponte a pistola ou digite o código..."
+                  style="width:100%;font-family:'DM Mono',monospace;font-size:13px"
+                  onkeydown="onBarcodeVendaKey(event)"
+                  oninput="onBarcodeVendaInput(this)"/>
+                <div id="v-barcode-status" style="font-size:12px;margin-top:5px;min-height:16px"></div>
+              </div>
+            </div>
+            <div class="fg" style="margin-bottom:14px"><label>Produto</label><select id="v-prod" onchange="onProdSel()"><option value="">Selecione...</option></select></div>
+            <div id="v-info" style="display:none">
+              <div class="ibox">
+                <div class="irow"><span class="lbl">Valor unitário</span><span class="val tmono" id="v-vunit"></span></div>
+                <div class="irow"><span class="lbl">Em estoque</span><span class="val" id="v-disp"></span></div>
+              </div>
+            </div>
+            <div class="fg" style="margin-bottom:14px"><label>Quantidade</label><input type="number" id="v-qtd" value="1" min="1" step="1" oninput="calcTotal()"/></div>
+            <div id="v-twrap" style="display:none"><div class="vtot">Total: <span id="v-tot"></span></div></div>
+            <button class="btn btn-p" style="width:100%" onclick="vender()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+              Confirmar venda
+            </button>
+          </div>
+        </div>
+        <div class="card"><div class="chdr"><span class="ctit">Resumo</span></div><div class="cbody" id="v-resumo"><div style="color:var(--tt);font-size:13px">Selecione um produto.</div></div></div>
+      </div>
+      <div class="card">
+        <div class="chdr"><span class="ctit">Histórico <span class="rt-badge">Tempo real</span></span></div>
+        <div class="cbody" id="v-hist" style="padding:0 24px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOJAS -->
+  <div id="pg-lojas" class="pg">
+    <div class="phdr"><div class="phl"><h1 id="lojas-titulo">Lojas</h1></div><div class="phr" id="lojas-phr"></div></div>
+    <div class="pcon" id="lojas-con"></div>
+  </div>
+
+  <!-- PONTO -->
+  <div id="pg-ponto" class="pg">
+    <div class="phdr">
+      <div class="phl"><h1>Ponto eletrônico</h1><span class="rt-badge">Tempo real</span></div>
+      <div class="phr">
+        <input type="date" id="ponto-data" onchange="carregarPontos()"/>
+        <select id="ponto-loja" onchange="onLojaFilterChange()" style="max-width:160px"></select>
+        <select id="ponto-func" onchange="carregarPontos()" style="max-width:180px">
+          <option value="">Todos os funcionários</option>
+        </select>
+      </div>
+    </div>
+    <div class="pcon">
+      <div class="mgrid">
+        <div class="mc"><div class="mlbl">Entradas hoje</div><div class="mval" id="pm-ent">0</div></div>
+        <div class="mc"><div class="mlbl">Saídas hoje</div><div class="mval" id="pm-sai">0</div></div>
+        <div class="mc"><div class="mlbl">No intervalo</div><div class="mval" id="pm-int">0</div></div>
+        <div class="mc"><div class="mlbl">Registros total</div><div class="mval" id="pm-tot">0</div></div>
+      </div>
+      <div class="card">
+        <div class="twrap" id="ponto-wrap"></div>
+        <div class="tfooter" id="ponto-footer"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- RH -->
+  <div id="pg-rh" class="pg">
+    <div class="phdr">
+      <div class="phl"><h1 id="rh-titulo">Recursos Humanos</h1></div>
+      <div class="phr">
+        <button class="btn btn-s bsm" onclick="goTo('lojas',document.querySelectorAll('.ni')[4])">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          Voltar
+        </button>
+      </div>
+    </div>
+    <div class="pcon">
+      <!-- Func info + nav mês -->
+      <div id="rh-func-info" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:20px"></div>
+      <!-- Tabs -->
+      <div class="rh-tabs">
+        <button class="rh-tab" data-tab="ponto"  onclick="rhTab('ponto')">⏱ Ponto & Horas</button>
+        <button class="rh-tab" data-tab="folha"  onclick="rhTab('folha')">💰 Folha de Pagamento</button>
+        <button class="rh-tab" data-tab="ferias" onclick="rhTab('ferias')">🏖 Férias</button>
+        <button class="rh-tab" data-tab="folgas" onclick="rhTab('folgas')">📅 Folgas & Ausências</button>
+      </div>
+      <!-- Panes -->
+      <div id="rh-ponto"  class="rh-pane"></div>
+      <div id="rh-folha"  class="rh-pane" style="display:none"></div>
+      <div id="rh-ferias" class="rh-pane" style="display:none"></div>
+      <div id="rh-folgas" class="rh-pane" style="display:none"></div>
+    </div>
+  </div>
+
+</div><!-- /#main -->
+
+<!-- ═══════════════════ MODAIS ═══════════════════ -->
+
+<!-- Modal: funcionário -->
+<div id="m-func" class="moverlay" onclick="closeMod('m-func',event)">
+  <div class="modal">
+    <div class="mhdr"><span class="mtit" id="mf-titulo">Novo funcionário</span><button class="mclose" onclick="closeMod2('m-func')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody">
+      <input type="hidden" id="f-id"/><input type="hidden" id="f-loja"/>
+      <div class="fgrid">
+        <div class="fg"><label class="req">Nome completo</label><input type="text" id="f-nome" placeholder="João da Silva"/></div>
+        <div class="fg"><label class="req">CPF</label><input type="text" id="f-cpf" placeholder="000.000.000-00" maxlength="14"/></div>
+        <div class="fg"><label class="req">Cargo</label>
+          <select id="f-cargo"><option value="">Selecione...</option><option>Gerente</option><option>Vendedor</option><option>Caixa</option><option>Estoquista</option><option>Assistente</option><option>Outro</option></select>
+        </div>
+        <div class="fg"><label>Telefone</label><input type="tel" id="f-tel" placeholder="(00) 00000-0000"/></div>
+        <div class="fg"><label>E-mail</label><input type="email" id="f-email"/></div>
+        <div class="fg"><label>Data de admissão</label><input type="date" id="f-admissao"/></div>
+        <div class="fg"><label>Salário (R$)</label><div class="ipfx"><span>R$</span><input type="number" id="f-salario" step="0.01" min="0"/></div></div>
+        <div class="fg"><label>Status</label>
+          <select id="f-status"><option value="Ativo">Ativo</option><option value="Inativo">Inativo</option><option value="Férias">Férias</option><option value="Afastado">Afastado</option></select>
+        </div>
+        <div class="fg sp"><label>Observações</label><textarea id="f-obs"></textarea></div>
+      </div>
+    </div>
+    <div class="mfooter"><button class="btn btn-s" onclick="closeMod2('m-func')">Cancelar</button><button class="btn btn-p" onclick="salvarFunc()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Salvar</button></div>
+  </div>
+</div>
+
+<!-- Modal: loja -->
+<div id="m-loja" class="moverlay" onclick="closeMod('m-loja',event)">
+  <div class="modal" style="max-width:480px">
+    <div class="mhdr"><span class="mtit" id="ml-titulo">Nova loja</span><button class="mclose" onclick="closeMod2('m-loja')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody">
+      <input type="hidden" id="ml-id"/>
+      <div class="fgrid">
+        <div class="fg sp"><label class="req">Nome da loja</label><input type="text" id="ml-nome" placeholder="Loja Centro, Shopping Norte..."/></div>
+        <div class="fg sp"><label>Endereço</label><input type="text" id="ml-end" placeholder="Rua das Flores, 123 — SP"/></div>
+        <div class="fg"><label>Telefone</label><input type="tel" id="ml-tel"/></div>
+        <div style="grid-column:1/-1;height:1px;background:var(--br);margin:4px 0"></div>
+        <div style="grid-column:1/-1;font-size:11px;font-weight:600;color:var(--tt);text-transform:uppercase;letter-spacing:.07em">📍 Geolocalização — Ponto eletrônico</div>
+        <div class="fg"><label>Latitude</label><input type="number" id="ml-lat" placeholder="-23.550520" step="any"/></div>
+        <div class="fg"><label>Longitude</label><input type="number" id="ml-lng" placeholder="-46.633309" step="any"/></div>
+        <div class="fg"><label>Raio permitido (m)</label><input type="number" id="ml-raio" placeholder="200" min="50" max="5000"/></div>
+        <div class="fg sp">
+          <button class="btn btn-s bsm" onclick="usarMinhaLoc()" type="button" style="width:auto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            Usar minha localização atual
+          </button>
+          <div style="font-size:11px;color:var(--tt);margin-top:6px">Vá até a loja e clique para capturar as coordenadas exatas.</div>
+        </div>
+      </div>
+    </div>
+    <div class="mfooter"><button class="btn btn-s" onclick="closeMod2('m-loja')">Cancelar</button><button class="btn btn-p" onclick="salvarLoja()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Salvar</button></div>
+  </div>
+</div>
+
+<!-- Modal: foto ponto -->
+<div id="m-foto" class="moverlay" onclick="closeMod('m-foto',event)">
+  <div class="modal" style="max-width:400px">
+    <div class="mhdr"><span class="mtit">Foto do registro</span><button class="mclose" onclick="closeMod2('m-foto')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody" style="padding:16px;text-align:center">
+      <img id="foto-full" src="" style="width:100%;border-radius:12px;max-height:400px;object-fit:cover"/>
+      <div id="foto-info" style="margin-top:12px;font-size:13px;color:var(--ts)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading + Toast -->
+
+<!-- Modal: distribuir produto para loja -->
+<div id="m-distribuir" class="moverlay" onclick="closeMod('m-distribuir',event)">
+  <div class="modal" style="max-width:420px">
+    <div class="mhdr"><span class="mtit">Distribuir para loja</span><button class="mclose" onclick="closeMod2('m-distribuir')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody">
+      <input type="hidden" id="dist-prod-id"/>
+      <div class="alert ai" style="margin-bottom:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0v10l-8 4"/></svg><span>Produto: <strong id="dist-prod-nome"></strong></span></div>
+      <div class="fgrid">
+        <div class="fg sp"><label class="req">Loja destino</label><select id="dist-loja"></select></div>
+        <div class="fg"><label class="req">Quantidade</label><input type="number" id="dist-qtd" placeholder="0" min="1" step="1"/></div>
+        <div class="fg"><label>Estoque mínimo</label><input type="number" id="dist-min" value="5" min="1" step="1"/></div>
+      </div>
+    </div>
+    <div class="mfooter"><button class="btn btn-s" onclick="closeMod2('m-distribuir')">Cancelar</button><button class="btn btn-p" onclick="confirmarDistribuicao()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Distribuir</button></div>
+  </div>
+</div>
+
+<!-- Modal: transferência entre lojas -->
+<div id="m-transferencia" class="moverlay" onclick="closeMod('m-transferencia',event)">
+  <div class="modal" style="max-width:420px">
+    <div class="mhdr"><span class="mtit">Transferir estoque</span><button class="mclose" onclick="closeMod2('m-transferencia')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody">
+      <input type="hidden" id="transf-origem"/>
+      <input type="hidden" id="transf-prod"/>
+      <div class="alert ai" style="margin-bottom:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/></svg><span>Produto: <strong id="transf-nome"></strong></span></div>
+      <div class="fgrid">
+        <div class="fg sp"><label class="req">Loja destino</label><select id="transf-destino"></select></div>
+        <div class="fg"><label class="req">Quantidade</label><input type="number" id="transf-qtd" placeholder="0" min="1" step="1"/></div>
+      </div>
+    </div>
+    <div class="mfooter"><button class="btn btn-s" onclick="closeMod2('m-transferencia')">Cancelar</button><button class="btn btn-p" onclick="confirmarTransferencia()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Transferir</button></div>
+  </div>
+</div>
+
+
+<!-- Modal: NFC-e -->
+<div id="m-nfce" class="moverlay" onclick="closeMod('m-nfce',event)">
+  <div class="modal" style="max-width:480px">
+    <div class="mhdr">
+      <span class="mtit">🧾 Emitir NFC-e</span>
+      <button class="mclose" onclick="closeMod2('m-nfce')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="mbody">
+      <input type="hidden" id="nfce-venda-id"/>
+      <div id="nfce-resumo"></div>
+      <div class="fgrid">
+        <div class="fg sp">
+          <label>CPF do cliente <span style="color:var(--tt);font-weight:400">(opcional)</span></label>
+          <input type="tel" id="nfce-cpf" placeholder="000.000.000-00" maxlength="14" oninput="maskCPFInput(this)"/>
+        </div>
+        <div class="fg sp">
+          <label>Nome do cliente <span style="color:var(--tt);font-weight:400">(opcional)</span></label>
+          <input type="text" id="nfce-nome" placeholder="Nome completo"/>
+        </div>
+        <div class="fg sp">
+          <label>E-mail <span style="color:var(--tt);font-weight:400">(opcional — para enviar a nota)</span></label>
+          <input type="email" id="nfce-email" placeholder="cliente@email.com"/>
+        </div>
+        <div class="fg sp">
+          <label>Forma de pagamento</label>
+          <select id="nfce-forma-pag">
+            <option value="01">💵 Dinheiro</option>
+            <option value="03">💳 Cartão de Crédito</option>
+            <option value="04">💳 Cartão de Débito</option>
+            <option value="99">Outros</option>
+          </select>
+        </div>
+      </div>
+      <div id="nfce-status" style="font-size:13px;margin-top:12px;min-height:20px"></div>
+      <div id="nfce-acoes" style="display:flex;gap:10px;margin-top:16px">
+        <button class="btn btn-p" onclick="emitirNFCe()" style="flex:1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          Emitir NFC-e
+        </button>
+        <button class="btn btn-s" onclick="closeMod2('m-nfce')">Cancelar</button>
+      </div>
+      <div id="nfce-aviso-ambiente" style="font-size:11px;color:var(--tt);margin-top:12px;padding:10px;background:var(--cbg);border-radius:var(--rsm)">
+        ⚠️ Ambiente: <strong>Homologação (testes)</strong> — as notas não têm validade fiscal.
+        Quando validar tudo, troque para Produção no nfce.js.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lovl" id="loading"><div class="spin"></div></div>
+<div id="tcon"></div>
+
+<!-- ═══════════════════ BOTTOM NAV (mobile) ═══════════════════ -->
+<nav id="bottom-nav">
+  <button class="bn-item active" id="bn-dashboard" onclick="goTo('dashboard',this,'bn-dashboard')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Início
+  </button>
+  <button class="bn-item" id="bn-estoque" onclick="goTo('estoque',this,'bn-estoque')">
+    <span class="bn-badge" id="bn-badge"></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0v10l-8 4m0-14L4 17m8-10v14"/></svg>
+    Estoque
+  </button>
+  <button class="bn-item" id="bn-vendas" onclick="goTo('vendas',this,'bn-vendas')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+    Vendas
+  </button>
+  <button class="bn-item" id="bn-lojas" onclick="goTo('lojas',this,'bn-lojas')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Lojas
+  </button>
+  <button class="bn-item" id="bn-ponto" onclick="goTo('ponto',this,'bn-ponto')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Ponto
+  </button>
+  <button class="bn-item" id="bn-rh" onclick="goTo('rh',this,'bn-rh')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    RH
+  </button>
+</nav>
+
+<!-- ═══════════════════ SCRIPTS ═══════════════════
+     Ordem obrigatória:
+     1. firebase-init   → inicia Firebase e helpers
+     2. app             → estado global e navegação
+     3. módulos         → cada funcionalidade isolada
+═══════════════════════════════════════════════ -->
+<script src="js/firebase-init.js"></script>
+<script src="js/app.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/produtos.js"></script>
+<script src="js/vendas.js"></script>
+<script src="js/lojas.js"></script>
+<script src="js/ponto-viewer.js"></script>
+<script src="js/barcode.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/catalogo.js"></script>
+<script src="js/estoque-loja.js"></script>
+<script src="js/vendas-loja.js"></script>
+<script src="js/nfce.js"></script>
+<script src="js/rh.js"></script>
+<script src="js/rh-ponto.js"></script>
+<script src="js/rh-folha.js"></script>
+<script src="js/rh-ferias.js"></script>
+<script src="js/rh-folgas.js"></script>
+</body>
+</html>
