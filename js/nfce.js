@@ -7,7 +7,7 @@
 const NFCE_CONFIG = {
   token_homologacao: '4kfkPJB7id9ZJ2VW0XzZtmM9vTx41AhL',
   token_producao:    'lAp0V9xFIxcVO1MuShfjLhg1BopuhBxv',
-  ambiente:          'producao',
+  ambiente:          'homologacao',
   cnpj_emitente:     '37007717000841',
   csc:               '6ac7ab5e-4590-4777-b8b9-5c20c22eb88d',
   id_csc:            '000001',
