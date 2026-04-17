@@ -20,7 +20,7 @@ exports.handler = async (event) => {
     const { token, url, method, body } = JSON.parse(event.body);
 
     if (!token || !url) {
-      return { statusCode: 400, headers, body: JSON.stringify({ error: 'token e url obrigatorios' }) };
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: false, status: 400, error: 'token e url obrigatorios' }) };
     }
 
     const urlObj = new URL(url);
@@ -58,17 +58,18 @@ exports.handler = async (event) => {
       req.end();
     });
 
+    // Sempre retorna 200 — status real fica dentro do body
     return {
-      statusCode: result.status,
+      statusCode: 200,
       headers,
-      body: JSON.stringify(result.data)
+      body: JSON.stringify({ ok: result.status < 400, status: result.status, data: result.data })
     };
 
   } catch (err) {
     return {
-      statusCode: 500,
+      statusCode: 200,
       headers,
-      body: JSON.stringify({ error: err.message })
+      body: JSON.stringify({ ok: false, status: 500, error: err.message })
     };
   }
 };
