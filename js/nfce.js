@@ -63,24 +63,25 @@ async function _apiRequest(url, method = 'POST', body = null) {
   const proxyUrl = _getProxyUrl();
 
   if (proxyUrl) {
-   const res = await fetch(proxyUrl, {
-  method: 'POST',
-  headers: { 
-    'Content-Type': 'application/json',
-    'X-Requested-With': 'XMLHttpRequest'
-  },
-  body: JSON.stringify({ token: _getToken(), url, method, body })
-});
+    const res = await fetch(proxyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: _getToken(), url, method, body })
+    });
 
     const text = await res.text();
     if (!text || text.trim() === '') {
-      return { status: res.status, data: { status: 'processando' } };
+      return { status: 500, data: { error: 'Resposta vazia do proxy' } };
     }
     try {
-      return { status: res.status, data: JSON.parse(text) };
+      const parsed = JSON.parse(text);
+      if (parsed.status && parsed.data !== undefined) {
+        return { status: parsed.status, data: parsed.data };
+      }
+      return { status: res.status, data: parsed };
     } catch (e) {
       console.error('Resposta inválida:', text);
-      return { status: res.status, data: { error: 'Resposta inválida do servidor', raw: text } };
+      return { status: 500, data: { error: 'Resposta inválida', raw: text } };
     }
   } else {
     const res = await fetch(url, {
