@@ -53,7 +53,9 @@ exports.handler = async (event) => {
     });
 
     return {
-      statusCode: response.status,
+    console.log('Focus NFe response:', response.status, JSON.stringify(response.data));
+return {
+  statusCode: response.status,
       headers: {
         'Content-Type':                'application/json',
         'Access-Control-Allow-Origin': '*'
