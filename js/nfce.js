@@ -63,11 +63,14 @@ async function _apiRequest(url, method = 'POST', body = null) {
   const proxyUrl = _getProxyUrl();
 
   if (proxyUrl) {
-    const res = await fetch(proxyUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: _getToken(), url, method, body })
-    });
+   const res = await fetch(proxyUrl, {
+  method: 'POST',
+  headers: { 
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest'
+  },
+  body: JSON.stringify({ token: _getToken(), url, method, body })
+});
 
     const text = await res.text();
     if (!text || text.trim() === '') {
